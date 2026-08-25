@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>阿哲的線索 · 全屏解謎</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0a0c12;
+      font-family: 'Helvetica Neue', 'PingFang TC', '微軟正黑體', sans-serif;
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 25%, #1a1f2c, #090b0f);
+    }
+    #app {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      background: #11161f;
+    }
+    .screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: #11161f;
+    }
+    #storyScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+      background: linear-gradient(165deg, #1b2028 0%, #0e1118 100%);
+      animation: fadeIn 1.2s ease;
+    }
+    .story-title {
+      font-size: 2.4rem;
+      font-weight: 300;
+      color: #e6d7b8;
+      letter-spacing: 8px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 18px #c9a36b55;
+      line-height: 1.3;
+    }
+    .story-sub {
+      font-size: 1rem;
+      color: #b9a887;
+      letter-spacing: 3px;
+      margin-bottom: 36px;
+    }
+    .story-desc {
+      font-size: 1.1rem;
+      line-height: 2;
+      color: #d8cfbc;
+      background: rgba(20, 24, 32, 0.7);
+      padding: 24px 18px;
+      border-radius: 32px;
+      border: 1px solid #584b36;
+      margin-bottom: 40px;
+      text-align: left;
+      backdrop-filter: blur(4px);
+      word-break: break-word;
+    }
+    .story-desc p {
+      margin: 0 0 12px;
+    }
+    .start-btn {
+      background: #b48b4e;
+      border: none;
+      border-radius: 60px;
+      padding: 16px 48px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      letter-spacing: 5px;
+      color: #1a150d;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid #dbb87c;
+    }
+    .start-btn:active {
+      transform: scale(0.97);
+      background: #d2a96b;
+    }
+    #gameScreen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: #0f131a;
+    }
+    .game-header {
+      padding: 24px 16px 12px;
+      text-align: center;
+      border-bottom: 1px solid #3a3327;
+    }
+    .game-header h2 {
+      font-weight: 300;
+      color: #e0cdad;
+      letter-spacing: 4px;
+      font-size: 1.5rem;
+    }
+    .game-header .subtitle {
+      color: #9e8e71;
+      font-size: 0.8rem;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+    .level-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scrollbar-width: thin;
+      scrollbar-color: #4d4233 #1c2026;
+    }
+    .level-container::-webkit-scrollbar {
+      width: 4px;
+    }
+    .level-container::-webkit-scrollbar-track {
+      background: #1c2026;
+    }
+    .level-container::-webkit-scrollbar-thumb {
+      background: #4d4233;
+      border-radius: 4px;
+    }
+    .card {
+      background: #1b212b;
+      border-radius: 26px;
+      padding: 20px 16px;
+      box-shadow: inset 0 1px 2px rgba(255,255,240,0.04), 0 8px 18px rgba(0,0,0,0.5);
+      border: 1px solid #383022;
+    }
+    .riddle-label {
+      color: #cbaa73;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .riddle-content {
+      background: #0d1017;
+      padding: 16px 14px;
+      border-radius: 18px;
+      border-left: 4px solid #b48b4e;
+      font-family: 'Courier New', monospace;
+      color: #f3e3c9;
+      font-size: 1.1rem;
+      word-break: break-word;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .sub-riddle {
+      font-size: 0.9rem;
+      color: #c5b595;
+      background: #1a1e26;
+      padding: 12px;
+      border-radius: 16px;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .answer-input {
+      flex: 1;
+      background: #0b0e14;
+      border: 1px solid #6e5c3e;
+      border-radius: 40px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      color: #f2e2c2;
+      outline: none;
+      letter-spacing: 0.5px;
+      min-width: 0;
+    }
+    .answer-input::placeholder {
+      color: #7a6b50;
+      font-style: italic;
+    }
+    .submit-btn {
+      background: #b48b4e;
+      border: none;
+      border-radius: 40px;
+      color: #1a150d;
+      font-weight: bold;
+      padding: 0 20px;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.5);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .submit-btn:active {
+      background: #d9b272;
+    }
+    .feedback {
+      color: #cebc98;
+      font-size: 0.9rem;
+      min-height: 22px;
+      text-align: center;
+      margin-top: 6px;
+      padding: 0 16px 16px;
+    }
+    .map-link {
+      color: #c5a975;
+      word-break: break-all;
+      background: #0f1219;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+    .white-hidden {
+      color: #ffffff00;
+      background: #1e232b;
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
+      text-shadow: 0 0 0px transparent;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px dashed #5b513c;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+    .white-hidden::selection {
+      background: #c5a975;
+      color: #1a1a1a;
+    }
+    .hidden-caption {
+      color: #8f8269;
+      font-size: 0.75rem;
+      margin-top: 4px;
+    }
+    .final-message {
+      background: #1e2a26;
+      border-radius: 28px;
+      padding: 28px 20px;
+      text-align: center;
+      border: 1px solid #88a57b;
+      color: #e8ddc2;
+      margin: 10px 0;
+    }
+    .final-message p {
+      font-size: 1.1rem;
+      font-style: italic;
+      line-height: 1.7;
+      color: #e5dcc2;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 開場劇情頁 -->
+    <div id="storyScreen" class="screen">
+      <div class="story-title">阿哲的線索</div>
+      <div class="story-sub">FIVE PUZZLES</div>
+      <div class="story-desc">
+        <p>你和好友阿哲一起規劃了一趟旅行。</p>
+        <p>但他在出發前一週突然失蹤。</p>
+        <p>警方只在他的電腦裡找到一些未知文檔，<br>上面是你的名字和一張百度地圖的截圖。</p>
+        <p>阿哲的媽媽把這個網頁傳給你，說：<br>「他好像想告訴你什麼。」</p>
+      </div>
+      <button class="start-btn" id="startBtn">開始尋找</button>
+    </div>
+
+    <!-- 遊戲主畫面 -->
+    <div id="gameScreen" class="screen">
+      <div class="game-header">
+        <h2>🔍 阿哲的線索</h2>
+        <div class="subtitle">五道謎題 · 沒有提示</div>
+      </div>
+      <div class="level-container" id="levelContainer"></div>
+      <div class="feedback" id="feedbackArea"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const levels = [
+        {
+          title: '第一關 · 二進制',
+          riddle: '01001100 01001001 01010101',
+          hintDescription: '阿哲最喜歡的顏色是柳丁的顏色。',
+          answer: 'LIU',
+          successMessage: '✅ 解鎖成功！LIU 是阿哲的姓。'
+        },
+        {
+          title: '第二關 · 座標轉換',
+          riddle: '緯度 N 34° 21\' 21.6" 經度 E 132° 06\' 09.5" (六進制)',
+          hintDescription: '換算成我們平常使用的數字，你會得到一個城市。',
+          answer: '深圳',
+          successMessage: '📍 深圳...阿哲最後出現的城市。'
+        },
+        {
+          title: '第三關 · Base64',
+          riddle: '5L2g5Zyo5ZOI6Ze75bq3',
+          hintDescription: '阿哲說他把最重要的線索放在百度地圖上，先解開這段話。',
+          answer: '餐廳',
+          successMessage: '🍽️ 餐廳...解碼成功。'
+        },
+        {
+          title: '第四關 · 百度地圖街景',
+          riddle: '阿哲留下的百度地圖連結：',
+          mapExtra: '🔗 https://map.baidu.com/ (搜尋「深圳 英明飯店」查看街景)',
+          hintDescription: '阿哲最後一次吃飯的地方，招牌上有「 ?? 飯店」兩個字。他常說那家店的叉燒飯全深圳第一。',
+          answer: '英明飯店',
+          successMessage: '🏮 英明飯店...對面的巷子。'
+        },
+        {
+          title: '第五關 · 看不見的字',
+          riddle: '長按下方白色區域反白文字',
+          hintDescription: '有些秘密要反著看。',
+          answer: '周',
+          successMessage: '🔓 老闆姓周...所有線索浮現。',
+          whiteRiddle: true,
+          whiteText: '英明飯店對面的巷子，晚上十一點，老闆姓周。'
+        }
+      ];
+
+      let currentLevel = 0;
+      let gameCompleted = false;
+
+      const storyScreen = document.getElementById('storyScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const levelContainer = document.getElementById('levelContainer');
+      const feedbackArea = document.getElementById('feedbackArea');
+      const startBtn = document.getElementById('startBtn');
+
+      startBtn.addEventListener('click', () => {
+        storyScreen.style.display = 'none';
+        gameScreen.style.display = 'flex';
+        renderLevel();
+      });
+
+      function renderLevel() {
+        if (gameCompleted) {
+          renderFinal();
+          return;
+        }
+        if (currentLevel >= levels.length) {
+          gameCompleted = true;
+          renderFinal();
+          return;
+        }
+
+        const level = levels[currentLevel];
+        let html = '';
+
+        html += `<div class="card">`;
+        html += `<div class="riddle-label">${level.title}</div>`;
+        html += `<div class="riddle-content">${level.riddle}</div>`;
+
+        if (level.mapExtra) {
+          html += `<div class="map-link">${level.mapExtra}</div>`;
+        }
+
+        if (level.whiteRiddle) {
+          html += `
+            <div style="margin-top: 12px;">
+              <p style="color:#b7a989; font-size:0.8rem;">👇 白色文字（長按反白）</p>
+              <div class="white-hidden" id="whiteTextBlock">${level.whiteText}</div>
+              <p class="hidden-caption">（用手指長按選取反白）</p>
+            </div>
+          `;
+        }
+
+        html += `<div style="margin-top:10px; color:#c9b38b; font-size:0.85rem;">${level.hintDescription}</div>`;
+        html += `</div>`;
+
+        html += `
+          <div class="input-area">
+            <input type="text" id="answerInput" class="answer-input" placeholder="輸入答案..." autocomplete="off">
+            <button id="submitBtn" class="submit-btn">確認</button>
+          </div>
+        `;
+
+        levelContainer.innerHTML = html;
+
+        const answerInput = document.getElementById('answerInput');
+        const submitBtn = document.getElementById('submitBtn');
+
+        const checkAnswer = () => {
+          const val = answerInput.value.trim();
+          if (val === '') {
+            feedbackArea.textContent = '請輸入答案。';
+            return;
+          }
+          if (val === level.answer) {
+            feedbackArea.textContent = level.successMessage;
+            currentLevel++;
+            if (currentLevel >= levels.length) {
+              gameCompleted = true;
+            }
+            renderLevel();
+          } else {
+            feedbackArea.textContent = '❌ 不太對，再想想...';
+          }
+        };
+
+        submitBtn.addEventListener('click', checkAnswer);
+        answerInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') checkAnswer();
+        });
+
+        if (level.whiteRiddle) {
+          const whiteDiv = document.getElementById('whiteTextBlock');
+          if (whiteDiv) {
+            whiteDiv.style.userSelect = 'text';
+            whiteDiv.style.webkitUserSelect = 'text';
+          }
+        }
+        feedbackArea.textContent = '';
+      }
+
+      function renderFinal() {
+        levelContainer.innerHTML = `
+          <div class="final-message">
+            <p style="font-size:1.8rem; margin-bottom:12px;">🌙</p>
+            <p>「你找到我了。<br>對不起讓你擔心。<br>我發現了一些不該發現的事，<br>先躲起來。等我。」</p>
+            <hr style="margin:20px 0; border-color:#5a6b4a;">
+            <p style="font-size:0.9rem; color:#cbbd9a;">遊戲結束 · 阿哲的訊息</p>
+          </div>
+        `;
+        feedbackArea.textContent = '🗝️ 你破解了所有謎題。';
+      }
+
+      gameScreen.style.display = 'none';
+    })();
+  </script>
+</body>
+</html>
